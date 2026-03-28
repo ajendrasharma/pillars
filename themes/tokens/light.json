@@ -1,17 +1,21 @@
 {
     "name": "light",
     "tokens": {
-        "primary": "#0070ff",
-        "secondary": "#5000ff",
-        "background": "#f8f9fa",
+        "primary": "#003366",
+        "secondary": "#586069",
+        "background": "#f6f8fa",
         "surface": "#ffffff",
-        "text": "#1a1a1a",
-        "text_secondary": "#5a5a5a",
-        "accent": "#d80073",
-        "border": "#e0e0e0",
+        "card": "#ffffff",
+        "sidebar": "#ebf0f4",
+        "text": "#24292e",
+        "text_secondary": "#586069",
+        "accent": "#d73a49",
+        "border": "#e1e4e8",
         "hover": "#f1f3f5",
-        "success": "#00cc80",
-        "error": "#d0021b",
-        "shadow": "rgba(0, 0, 0, 0.1)"
+        "success": "#28a745",
+        "error": "#d73a49",
+        "bg_alt": "#f0f0f0",
+        "calendar_grid": "#e1e4e8",
+        "shadow": "rgba(0, 0, 0, 0.05)"
     }
 }

@@ -28,37 +28,10 @@ class DraggableTaskItem(QLabel):
         self.setText(task.title)
         self.setToolTip(f"<b>{task.title}</b><p>{task.description or ''}</p><i>(Double-click or Right-click to Edit)</i>")
         
-        # Color based on priority
-        bg = "#1a1a2a"
-        border = "#2c2c36"
-        if task.priority == "high": border = "#ff4444"
-        elif task.priority == "medium": border = "#ffbb33"
-        elif task.priority == "low": border = "#00C851"
-        
-        if task.status == "done":
-            text_color = "#666"
-            decoration = "text-decoration: line-through;"
-        else:
-            text_color = "#e0e0e0"
-            decoration = ""
-            
         self.setCursor(Qt.PointingHandCursor)
-        self.setStyleSheet(f"""
-            QLabel {{
-                background: {bg};
-                color: {text_color};
-                border-left: 3px solid {border};
-                border-radius: 3px;
-                padding: 2px 4px;
-                font-size: 10px;
-                {decoration}
-            }}
-            QLabel:hover {{ 
-                background: #2c2c36; 
-                border: 1px solid #7000ff;
-            }}
-        """)
-        self.setFixedHeight(22)
+        self.setObjectName("DraggableTask")
+        self.setFixedHeight(32) # Increased for readability
+        # Styled by Global QSS
         
     def mousePressEvent(self, event: QMouseEvent):
         if event.button() == Qt.LeftButton:
@@ -101,12 +74,6 @@ class DayCell(QFrame):
         self.setAcceptDrops(True)
         self._current_month = current_month
         
-        is_current_month = (day_date.month == current_month)
-        is_today = (day_date == date.today())
-        
-        bg_color = "#121220" if is_current_month else "#0a0a0f"
-        border_color = "#00f0ff" if is_today else "#1f1f2e"
-        
         self.setCursor(Qt.PointingHandCursor)
         
         self.layout = QVBoxLayout(self)
@@ -115,6 +82,7 @@ class DayCell(QFrame):
         
         # Day Header
         self.lbl = QLabel(str(day_date.day))
+        self.lbl.setObjectName("DayNumber")
         self.lbl.setAlignment(Qt.AlignRight | Qt.AlignTop)
         self.layout.addWidget(self.lbl)
         
@@ -132,35 +100,13 @@ class DayCell(QFrame):
         is_today = (self.day_date == date.today())
         is_current_month = (self.day_date.month == self._current_month)
         
-        # Base colors
-        bg_color = "#121220" if is_current_month else "#0a1015"
-        text_col = "#ffffff" if is_today else ("#a0a0a0" if is_current_month else "#404040")
+        self.setProperty("selected", "true" if is_selected else "false")
+        self.setProperty("today", "true" if is_today else "false")
+        self.setProperty("other_month", "false" if is_current_month else "true")
         
-        # Highlight Logic
-        if is_selected:
-            border_color = "#00f0ff" # Bright Cyan for intent
-            border_width = "2px"
-            bg_color = "#1c2c3c"
-        elif is_today:
-            border_color = "#7000ff" # Faded Purple for "Now"
-            border_width = "1px"
-            bg_color = "#141428"
-        else:
-            border_color = "#1f1f2e"
-            border_width = "1px"
-            
-        self.setStyleSheet(f"""
-            #DayCell {{ 
-                background: {bg_color}; 
-                border: {border_width} solid {border_color};
-                border-radius: 4px;
-            }}
-            #DayCell:hover {{ 
-                border-color: #00f0ff; 
-                background: #1c1c2c;
-            }}
-        """)
-        self.lbl.setStyleSheet(f"color: {text_col}; font-size: 11px; font-weight: {'bold' if is_today else 'normal'}; border: none; background: transparent;")
+        self.style().unpolish(self)
+        self.style().polish(self)
+        self.update()
 
     def add_task_widget(self, widget: DraggableTaskItem):
         self.tasks_layout.addWidget(widget)
@@ -225,15 +171,11 @@ class CalendarView(QWidget):
         self.next_btn.clicked.connect(self._next_month)
         
         self.month_lbl = QLabel()
-        self.month_lbl.setStyleSheet("color: #00f0ff; font-size: 18px; font-weight: bold;")
+        self.month_lbl.setObjectName("HeaderTitle") # Use HeaderTitle for the month
         self.month_lbl.setAlignment(Qt.AlignCenter)
         
         self.today_btn = QPushButton("Today")
         self.today_btn.clicked.connect(self._go_today)
-        self.today_btn.setStyleSheet("""
-            QPushButton { background: #1a1a2a; color: #fff; padding: 4px 12px; border: 1px solid #2c2c36; border-radius: 4px; }
-            QPushButton:hover { background: #2c2c36; }
-        """)
         
         hdr_layout.addWidget(self.prev_btn)
         hdr_layout.addWidget(self.month_lbl, stretch=1)
@@ -247,8 +189,8 @@ class CalendarView(QWidget):
         dow_layout.setSpacing(0)
         for day_name in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]:
             lbl = QLabel(day_name)
+            lbl.setObjectName("DayLabel")
             lbl.setAlignment(Qt.AlignCenter)
-            lbl.setStyleSheet("color: #888; font-size: 11px; font-weight: bold; padding: 4px;")
             dow_layout.addWidget(lbl)
         layout.addLayout(dow_layout)
         
@@ -258,6 +200,7 @@ class CalendarView(QWidget):
         self.grid.setContentsMargins(0, 0, 0, 0)
         
         grid_container = QWidget()
+        grid_container.setObjectName("CalendarGrid")
         grid_container.setLayout(self.grid)
         layout.addWidget(grid_container, stretch=1)
         

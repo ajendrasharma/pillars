@@ -36,3 +36,13 @@
 {"timestamp": "2026-03-27T07:30:35.219707+00:00", "app_id": "para", "action": "FILE_MOVE", "details": {"src": "C:\\0IPARA\\2 Areas\\AA\\09 Exploratory Data Analysis\\cleaned_telco_data.csv", "dst": "C:\\0IPARA\\3 Resources\\Datasets\\Popular\\cleaned_telco_data.csv"}}
 {"timestamp": "2026-03-27T07:30:58.273991+00:00", "app_id": "para", "action": "OPEN_SETTINGS", "details": {}}
 {"timestamp": "2026-03-27T07:31:09.600189+00:00", "app_id": "para", "action": "SETTINGS_UPDATED", "details": {}}
+{"timestamp": "2026-03-28T06:49:00.923883+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "27d119df-f2bb-4623-8092-ab2fec141ff1", "title": "Make #Linkedin Post", "status": "in_line"}}
+{"timestamp": "2026-03-28T06:49:03.942509+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "27d119df-f2bb-4623-8092-ab2fec141ff1", "title": "Make #Linkedin Post", "status": "active"}}
+{"timestamp": "2026-03-28T08:54:47.604535+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "27d119df-f2bb-4623-8092-ab2fec141ff1", "title": "Make #Linkedin Post", "status": "in_line"}}
+{"timestamp": "2026-03-28T08:58:42.391687+00:00", "app_id": "tasks", "action": "TASK_CREATE", "details": {"id": "10d9e606-5e7a-463d-8d9d-9b91ac9acca2", "title": "@AA Course Development", "status": "in_line"}}
+{"timestamp": "2026-03-28T09:00:07.813460+00:00", "app_id": "tasks", "action": "TASK_CREATE", "details": {"id": "cbe216e1-b060-49a1-837d-af64e969be62", "title": "#Job Hunt", "status": "in_line"}}
+{"timestamp": "2026-03-28T09:09:28.289935+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "cbe216e1-b060-49a1-837d-af64e969be62", "title": "#Job Hunt", "status": "on_hold"}}
+{"timestamp": "2026-03-28T09:09:34.367896+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "10d9e606-5e7a-463d-8d9d-9b91ac9acca2", "title": "@AA Course Development", "status": "active"}}
+{"timestamp": "2026-03-28T09:09:55.320911+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "10d9e606-5e7a-463d-8d9d-9b91ac9acca2", "title": "@AA Course Development", "status": "active"}}
+{"timestamp": "2026-03-28T09:16:15.166742+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "27d119df-f2bb-4623-8092-ab2fec141ff1", "title": "Make #Linkedin Post", "status": "active"}}
+{"timestamp": "2026-03-28T09:16:17.383557+00:00", "app_id": "tasks", "action": "TASK_UPDATE", "details": {"id": "10d9e606-5e7a-463d-8d9d-9b91ac9acca2", "title": "@AA Course Development", "status": "in_line"}}

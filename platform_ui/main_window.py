@@ -1,9 +1,10 @@
 import os
-from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QFrame, QLabel, QStatusBar
+from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QFrame, QLabel, QStatusBar, QDialog
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon
 from platform_ui.nav_rail import NavRail
 from platform_ui.app_container import AppContainer
+from platform_ui.settings_dialog import SettingsDialog
 from platform_ui.notification_center import NotificationCenter
 
 
@@ -47,6 +48,7 @@ class MainWindow(QMainWindow):
         
         # Connect signals
         self.nav_rail.app_selected.connect(self._on_app_selected)
+        self.nav_rail.settings_requested.connect(self._show_settings_dialog)
         
         # Global Status Updates
         bus = self.service_locator.get("bus")
@@ -167,3 +169,31 @@ class MainWindow(QMainWindow):
         message = data.get("message", "")
         timeout = data.get("timeout", 5000)
         self.status_bar.showMessage(message, timeout)
+
+    def _show_settings_dialog(self):
+        """Invoke the global configuration modal."""
+        dialog = SettingsDialog(self.service_locator, self)
+        if dialog.exec() == QDialog.Accepted:
+            new_settings = dialog.get_settings()
+            
+            # Persist all settings to config manager
+            config_manager = self.service_locator.get("config")
+            for key, val in new_settings.items():
+                config_manager.set(key, val)
+            config_manager.save()
+            
+            # Handle theme change immediately
+            theme_manager = self.service_locator.get("theme")
+            new_theme = new_settings.get("platform.theme")
+            
+            if theme_manager and new_theme and new_theme != theme_manager.current_theme_name:
+                theme_manager.load_theme(new_theme)
+                theme_manager.apply_theme(self)
+                self.show_notification(f"Theme switched to {new_theme.replace('_', ' ').capitalize()}")
+            
+            # Notify all apps that configuration has updated
+            event_bus = self.service_locator.get("bus")
+            if event_bus:
+                event_bus.publish("config_updated", new_settings)
+            
+            self.show_notification("Platform settings saved")

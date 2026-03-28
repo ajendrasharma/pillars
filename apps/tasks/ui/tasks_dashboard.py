@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, Signal
 
 from apps.tasks.ui.kanban_board import KanbanBoard
+from apps.tasks.ui.agenda_view import AgendaView
 from apps.tasks.ui.calendar_view import CalendarView
 from apps.tasks.ui.diary_view import DiaryView
 from apps.tasks.controllers.task_manager import TaskManager
@@ -31,37 +32,14 @@ class TasksDashboard(QWidget):
 
         self._search_input = QLineEdit()
         self._search_input.setPlaceholderText("🔍 Filter tasks by title, @context, or #topic…")
-        self._search_input.setStyleSheet("""
-            QLineEdit {
-                background: #1a1a2a;
-                border: 1px solid #2c2c36;
-                border-radius: 8px;
-                padding: 10px 14px;
-                color: #e0e0e0;
-                font-size: 13px;
-            }
-            QLineEdit:focus { border: 1px solid #00f0ff; }
-        """)
         self._search_input.textChanged.connect(self._on_query_changed)
         filter_layout.addWidget(self._search_input, stretch=1)
 
         self._sort_toggle = QCheckBox("⏳ Sort by Due Date")
-        self._sort_toggle.setStyleSheet("""
-            QCheckBox { color: #58a6ff; font-weight: 600; font-size: 12px; }
-            QCheckBox::indicator { border: 1px solid #2c2c36; width: 14px; height: 14px; background: #1a1a2a; border-radius: 3px; }
-            QCheckBox::indicator:checked { background: #00f0ff; }
-        """)
         self._sort_toggle.toggled.connect(self._on_query_changed)
         filter_layout.addWidget(self._sort_toggle)
         
         self._diary_btn = QPushButton("📜 View Diary File")
-        self._diary_btn.setStyleSheet("""
-            QPushButton { 
-                background: #1a1a2a; border: 1px solid #2c2c36; border-radius: 8px; 
-                padding: 6px 12px; color: #e0e0e0; font-size: 11px;
-            }
-            QPushButton:hover { background: #2c2c36; }
-        """)
         self._diary_btn.clicked.connect(self._on_view_diary)
         filter_layout.addWidget(self._diary_btn)
         
@@ -69,28 +47,16 @@ class TasksDashboard(QWidget):
 
         # ── Tabbed Views ──
         self._tabs = QTabWidget()
-        self._tabs.setStyleSheet("""
-            QTabWidget::pane { border: 1px solid #2c2c36; background: transparent; }
-            QTabBar::tab {
-                background: #11111a;
-                color: #888;
-                padding: 8px 16px;
-                border-top-left-radius: 6px;
-                border-top-right-radius: 6px;
-                min-width: 120px;
-                border: 1px solid transparent;
-            }
-            QTabBar::tab:selected {
-                background: transparent;
-                color: #00f0ff;
-                border: 1px solid #2c2c36;
-                border-bottom: 2px solid #00f0ff;
-                font-weight: bold;
-            }
-            QTabBar::tab:hover:!selected { background: #1a1a2a; color: #d0d0d0; }
-        """)
         
-        # TAB 1: Kanban Board
+        # TAB 1: Agenda View
+        self._agenda_tab = QWidget()
+        agenda_layout = QVBoxLayout(self._agenda_tab)
+        agenda_layout.setContentsMargins(0, 0, 0, 0)
+        self._agenda = AgendaView(self._tm)
+        agenda_layout.addWidget(self._agenda)
+        self._tabs.addTab(self._agenda_tab, "⏳ Agenda")
+        
+        # TAB 2: Kanban Board
         self._board_tab = QWidget()
         board_layout = QVBoxLayout(self._board_tab)
         board_layout.setContentsMargins(0, 0, 0, 0)
@@ -98,7 +64,7 @@ class TasksDashboard(QWidget):
         self._kanban = KanbanBoard(self._tm)
         board_layout.addWidget(self._kanban)
         
-        self._tabs.addTab(self._board_tab, "📋 Board View")
+        self._tabs.addTab(self._board_tab, "📋 Board")
 
         # TAB 2: Calendar & Diary View
         self._calendar_tab = QWidget()
@@ -121,6 +87,7 @@ class TasksDashboard(QWidget):
         # Connect signals
         self._calendar.date_selected.connect(self._diary.on_date_selected)
         self._calendar.task_selected.connect(self._diary.on_task_selected)
+        self._agenda.task_edit_requested.connect(self._on_edit_task)
         self._kanban.task_edit_requested.connect(self._on_edit_task)
 
         layout.addWidget(self._tabs, stretch=1)
@@ -141,14 +108,15 @@ class TasksDashboard(QWidget):
     def _on_query_changed(self):
         query = self._search_input.text()
         sort = self._sort_toggle.isChecked()
+        self._agenda.refresh(filter_text=query, sort_by_date=sort)
         self._kanban.refresh(filter_text=query, sort_by_date=sort)
         self._calendar.refresh()
 
     def refresh(self):
-        self._kanban.refresh(
-            filter_text=self._search_input.text(),
-            sort_by_date=self._sort_toggle.isChecked()
-        )
+        query = self._search_input.text()
+        sort = self._sort_toggle.isChecked()
+        self._agenda.refresh(filter_text=query, sort_by_date=sort)
+        self._kanban.refresh(filter_text=query, sort_by_date=sort)
         self._calendar.refresh()
 
     def _on_view_diary(self):

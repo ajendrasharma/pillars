@@ -100,11 +100,12 @@ class StartupChecks:
     def _check_overdue_tasks(self) -> None:
         if self._task_manager is None:
             return
-        now_date = date.today()
+        from datetime import datetime
+        now = datetime.now()
         for task in self._task_manager.list_tasks():
             if task.due_date is None or task.status.lower() in ("done",):
                 continue
-            if task.due_date < now_date:
+            if task.due_date < now:
                 self.issues.append(StartupIssue(
                     severity="warning",
                     category="Overdue Tasks",

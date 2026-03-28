@@ -12,6 +12,10 @@
         "hover": "#1c1c24",
         "success": "#00ff9d",
         "error": "#ff3860",
-        "shadow": "rgba(0, 240, 255, 0.2)"
+        "bg_alt": "#14141d",
+        "calendar_grid": "#1f1f2e",
+        "shadow": "rgba(0, 0, 0, 0.4)",
+        "card": "#1a1a2a",
+        "sidebar": "#09090f"
     }
 }

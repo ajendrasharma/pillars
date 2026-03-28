@@ -10,6 +10,7 @@ class NavRail(QWidget):
     """
 
     app_selected = Signal(str)  # Emits (app_id)
+    settings_requested = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -27,8 +28,25 @@ class NavRail(QWidget):
         
         self.buttons = []
         
-        # Add stretch at the bottom to push items up
+        # Initial stretch to push everything down
         self.layout.addStretch(1)
+        
+        # Build settings button
+        self.settings_btn = QPushButton()
+        self.settings_btn.setObjectName("NavSettingsButton")
+        self.settings_btn.setToolTip("Preferences")
+        self.settings_btn.setFixedSize(QSize(56, 56))
+        self.settings_btn.setIconSize(QSize(40, 40))
+        self.settings_btn.setCursor(Qt.PointingHandCursor)
+        
+        icon_path = os.path.join(os.getcwd(), "assets", "settings_icon_final.png")
+        if os.path.exists(icon_path):
+            self.settings_btn.setIcon(QIcon(icon_path))
+        else:
+            self.settings_btn.setText("⚙")
+            
+        self.settings_btn.clicked.connect(self.settings_requested.emit)
+        self.layout.addWidget(self.settings_btn)
 
     def add_app_button(self, app_id: str, app_name: str, icon_path: str):
         """Add a navigation button for a registered app."""
@@ -37,7 +55,8 @@ class NavRail(QWidget):
         button.setCheckable(True)
         button.setToolTip(app_name)
         button.setFixedSize(QSize(56, 56))
-        button.setIconSize(QSize(28, 28))
+        button.setIconSize(QSize(30, 30))
+        button.setCursor(Qt.PointingHandCursor)
         
         if icon_path and os.path.exists(icon_path):
             button.setIcon(QIcon(icon_path))
@@ -45,8 +64,9 @@ class NavRail(QWidget):
         # Store app_id in dynamic property for easy access
         button.setProperty("app_id", app_id)
         
-        # Insert button before the stretch
-        self.layout.insertWidget(self.layout.count() - 1, button)
+        # Insert button before the stretch (which is at index 0)
+        # So it goes [Apps...], Stretch, Settings
+        self.layout.insertWidget(self.layout.count() - 2, button)
         self.button_group.addButton(button)
         self.buttons.append(button)
 

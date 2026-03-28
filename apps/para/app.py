@@ -25,6 +25,10 @@ class PARAApp(BaseApp):
         self.event_bus = service_locator.get("bus")
         config_manager = service_locator.get("config")
         
+        # Subscribe to global configuration updates
+        if self.event_bus:
+            self.event_bus.subscribe("config_updated", self._on_config_updated)
+        
         # Determine base directory for PARA from config or default
         base_dir = config_manager.get("para.base_dir", os.path.join(os.path.expanduser("~"), "PILLARS_PARA"))
         
@@ -49,15 +53,20 @@ class PARAApp(BaseApp):
             self._main_view.cleanup()
 
     def get_app_toolbar(self) -> QWidget | None:
-        if self._main_view is None:
-            return None
+        return None  # All configuration is now central
+
+    def _on_config_updated(self, settings: dict):
+        """React to global configuration changes."""
+        # Update config model
+        base_dir = settings.get("para.base_dir", self._config.base_dir)
+        self._config.projects_path = settings.get("para.projects_path", self._config.projects_path)
+        self._config.areas_path = settings.get("para.areas_path", self._config.areas_path)
+        self._config.resources_path = settings.get("para.resources_path", self._config.resources_path)
+        self._config.archives_path = settings.get("para.archives_path", self._config.archives_path)
+        self._config.inbox_path = settings.get("para.inbox_path", self._config.inbox_path)
+        self._config.downloads_path = settings.get("para.downloads_path", self._config.downloads_path)
+        self._config.base_dir = base_dir
         
-        tb = QWidget()
-        layout = QHBoxLayout(tb)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(10)
-        
-        # Borrow the button from the dashboard
-        btn = self._main_view.get_settings_button()
-        layout.addWidget(btn)
-        return tb
+        # Trigger refresh in UI if active
+        if self._main_view:
+            self._main_view.refresh_all_pillars()

@@ -95,11 +95,9 @@ class PillarPanel(QFrame):
         self.title_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         
         self.collapse_btn = QPushButton("«")
-        self.collapse_btn.setFixedSize(24, 24)
-        self.collapse_btn.setStyleSheet("""
-            QPushButton { background: #1a1a2a; border: 1px solid #2c2c36; border-radius: 4px; color: #58a6ff; font-weight: bold; }
-            QPushButton:hover { background: #2c2c36; border-color: #00f0ff; }
-        """)
+        self.collapse_btn.setFixedSize(28, 28)
+        self.collapse_btn.setCursor(Qt.PointingHandCursor)
+        # Style from Global QSS
         self.collapse_btn.clicked.connect(self.toggle_collapse)
         
         header_layout.addWidget(self.title_label)
@@ -160,9 +158,8 @@ class PillarPanel(QFrame):
 
         # 4. Footer Area (Status)
         self.footer_label = QLabel()
-        self.footer_label.setObjectName("item_count_footer")
+        self.footer_label.setObjectName("SecondaryText")
         self.footer_label.setAlignment(Qt.AlignCenter)
-        self.footer_label.setStyleSheet("color: #a0a0a0; font-size: 11px;")
 
         # Initial status update
         self.update_footer_status()

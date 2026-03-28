@@ -39,6 +39,9 @@ class TasksApp(BaseApp):
     def initialize(self, service_locator) -> None:
         self.service_locator = service_locator
         event_bus = service_locator.get("bus")
+        # Subscribe to configuration updates
+        if event_bus:
+            event_bus.subscribe("config_updated", self._on_config_updated)
 
         from core.config_manager import ConfigManager
         config = service_locator.get("config")
@@ -119,9 +122,6 @@ class TasksApp(BaseApp):
         self._dashboard = TasksDashboard(self._task_manager)
         root.addWidget(self._dashboard, stretch=1)
 
-        # Wire Kanban interactions
-        self._dashboard._kanban.task_edit_requested.connect(self._edit_task)
-
         return container
 
     def _edit_task(self, task_id: str):
@@ -143,3 +143,16 @@ class TasksApp(BaseApp):
         dialog = TaskDetailDialog(self._task_manager, bus, parent=self._dashboard)
         if dialog.exec():
             self._dashboard.refresh()
+
+    def _on_config_updated(self, settings: dict):
+        """Update tasks database if specified in global preferences."""
+        new_db_path = settings.get("tasks.database_path")
+        if new_db_path and new_db_path != self._task_manager.storage_path:
+            # Re-initialize Task Manager with new backend
+            self._task_manager = TaskManager(storage_path=new_db_path)
+            # Link to UI
+            if self._dashboard:
+                self._dashboard._tm = self._task_manager
+                self._dashboard.refresh()
+            if self._file_linker:
+                self._file_linker._task_manager = self._task_manager

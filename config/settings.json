@@ -1,7 +1,7 @@
 {
     "platform": {
         "version": "0.1.0",
-        "theme": "dark_neon",
+        "theme": "gray",
         "hidpi_scaling": true
     },
     "apps": {},

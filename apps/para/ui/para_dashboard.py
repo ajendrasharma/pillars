@@ -7,7 +7,7 @@ from apps.para.services.file_operations_service import FileOperationsService
 from apps.para.services.file_watcher_service import FileWatcherService
 from apps.para.converters.md_to_ipynb import MarkdownToNotebookConverter
 from apps.para.converters.ipynb_to_md import NotebookToMarkdownConverter
-from apps.para.ui.para_settings_dialog import ParaSettingsDialog
+# Removed legacy settings dialog import
 
 class ParaDashboard(QWidget):
     def __init__(self, service_locator, config: ParaConfig, parent=None):
@@ -23,6 +23,23 @@ class ParaDashboard(QWidget):
         main_layout.setContentsMargins(10, 10, 10, 10)
         main_layout.setSpacing(8)
         
+        # --- Header ---
+        header = QFrame()
+        header.setFixedHeight(100)
+        header.setObjectName("AppHeader")
+        h_layout = QVBoxLayout(header)
+        h_layout.setContentsMargins(20, 10, 20, 10)
+
+        title = QLabel("🗂 PARA EXPLORER")
+        title.setObjectName("HeaderTitle")
+        
+        subtitle = QLabel("The Second Brain Methodology for Knowledge Management")
+        subtitle.setObjectName("SecondaryText")
+        
+        h_layout.addWidget(title, alignment=Qt.AlignCenter)
+        h_layout.addWidget(subtitle, alignment=Qt.AlignCenter)
+        main_layout.addWidget(header)
+        
         # Dashboard Content Row (Splitter + Visibility Sidebar)
         dashboard_row = QHBoxLayout()
         dashboard_row.setSpacing(10)
@@ -31,27 +48,19 @@ class ParaDashboard(QWidget):
         from PySide6.QtWidgets import QSplitter
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.setHandleWidth(1)
-        self.splitter.setStyleSheet("QSplitter::handle { background: #2c2c36; }")
         dashboard_row.addWidget(self.splitter, stretch=1)
 
         # Right: Visibility Control Sidebar
         self.sidebar = QFrame()
         self.sidebar.setFixedWidth(180)
-        self.sidebar.setObjectName("ParaSidebar")
-        self.sidebar.setStyleSheet("""
-            #ParaSidebar { background: #0e0e1a; border: 1px solid #2c2c36; border-radius: 8px; }
-            QLabel#SidebarTitle { color: #00f0ff; font-weight: 800; font-size: 10px; letter-spacing: 1px; padding: 10px 0; }
-            QCheckBox { color: #e0e0e0; font-size: 12px; padding: 6px; }
-            QCheckBox::indicator { border: 1px solid #2c2c36; background: #1a1a2a; border-radius: 4px; width: 14px; height: 14px; }
-            QCheckBox::indicator:checked { background: #58a6ff; }
-        """)
+        self.sidebar.setObjectName("SidebarPanel")
         
         sidebar_layout = QVBoxLayout(self.sidebar)
         sidebar_layout.setContentsMargins(12, 12, 12, 12)
         sidebar_layout.setSpacing(4)
         
         sb_header = QLabel("👁️  PILLAR VISIBILITY")
-        sb_header.setObjectName("SidebarTitle")
+        sb_header.setObjectName("Heading")
         sidebar_layout.addWidget(sb_header)
 
         self.panels = {}
@@ -110,25 +119,25 @@ class ParaDashboard(QWidget):
                 panel.reveal_path(path)
                 break
 
-    def open_settings(self):
-        from core.service_locator import ServiceLocator
-        logger = ServiceLocator.get("logger")
-        if logger:
-            logger.log_action("para", "OPEN_SETTINGS")
-
-        config_manager = self.service_locator.get("config")
-        # Try to use current widget window as parent, fallback to self
-        dialog = ParaSettingsDialog(self.config, config_manager, self.window() or self)
-        if dialog.exec() == QDialog.Accepted:
-            if logger:
-                logger.log_action("para", "SETTINGS_UPDATED")
-            # Refresh all pillar paths without tearing down the background thread
-            self.file_watcher.clear_watches()
-            for title, panel in self.panels.items():
-                attr_name = self.pillar_attrs[title]
-                new_path = getattr(self.config, attr_name)
-                panel.update_root_path(new_path)
-                self.file_watcher.start_watching(new_path)
+    def refresh_all_pillars(self):
+        """Update all pillar panels with new root paths from self.config."""
+        self.file_watcher.clear_watches()
+        
+        # Pillar setup map
+        pillars = [
+            ("DOWNLOADS", self.config.downloads_path or os.path.join(self.config.base_dir, "Downloads")),
+            ("INBOX", self.config.inbox_path),
+            ("PROJECTS", self.config.projects_path),
+            ("AREAS", self.config.areas_path),
+            ("RESOURCES", self.config.resources_path),
+            ("ARCHIVES", self.config.archives_path),
+        ]
+        
+        for title, path in pillars:
+            if title in self.panels:
+                os.makedirs(path, exist_ok=True)
+                self.panels[title].update_root_path(path)
+                self.file_watcher.start_watching(path)
 
     def on_file_dropped(self, src_path, dst_dir):
         src_path = os.path.normpath(src_path)
@@ -191,15 +200,8 @@ class ParaDashboard(QWidget):
                 "timeout": 5000
             })
 
-    def get_settings_button(self) -> QPushButton:
-        btn = QPushButton("⚙ Configure Paths")
-        btn.setStyleSheet("""
-            QPushButton { background: #1a1a2a; border: 1px solid #2c2c36;
-                          border-radius: 6px; color: #e0e0e0; font-size: 11px; padding: 6px 14px; }
-            QPushButton:hover { background: #1c1c2c; border-color: #00f0ff; }
-        """)
-        btn.clicked.connect(self.open_settings)
-        return btn
+    def cleanup(self):
+        self.file_watcher.stop_all()
 
     def cleanup(self):
         self.file_watcher.stop_all()

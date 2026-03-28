@@ -50,7 +50,8 @@ class Task(BaseModel):
     status: Literal["in_line", "active", "on_hold", "done", "archived"] = Field(default="in_line")
     priority: Literal["high", "medium", "low", "none"] = Field(default="none")
     created_at: datetime = Field(default_factory=datetime.utcnow)
-    due_date: Optional[date] = None
+    due_date: Optional[datetime] = None
+    recurrence_rule: Optional[str] = None
     tags: List[str] = Field(default_factory=list, description="GTD tags: @context or #topic")
     history: list[dict] = Field(default_factory=list)
     linked_files: List[LinkedFile] = Field(default_factory=list)
