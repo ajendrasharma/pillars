@@ -1,0 +1,34 @@
+{
+    "platform": {
+        "version": "0.1.0",
+        "theme": "dark_neon",
+        "hidpi_scaling": true
+    },
+    "apps": {},
+    "para": {
+        "base_dir": "C:\\0IPARA",
+        "inbox_path": "C:\\0IPARA\\0 Inbox",
+        "projects_path": "C:\\0IPARA\\1 Projects",
+        "areas_path": "C:\\0IPARA\\2 Areas",
+        "resources_path": "C:\\0IPARA\\3 Resources",
+        "archives_path": "C:\\0IPARA\\4 Archives",
+        "downloads_path": "C:\\Users\\kalix\\OneDrive\\Desktop\\Root"
+    },
+    "tasks": {
+        "database_path": "C:\\0IPARA\\tasks.json"
+    },
+    "youtube": {
+        "video_download_path": "C:\\0IPARA\\0 Inbox\\Hub\\Videos",
+        "transcript_path": "C:\\0IPARA\\0 Inbox\\Hub\\Scripts",
+        "categories": [
+            "All",
+            "Uncategorised",
+            "Tutorials",
+            "Research",
+            "Music",
+            "Podcasts",
+            "Misc",
+            "Comedy"
+        ]
+    }
+}

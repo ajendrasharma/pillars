@@ -1,0 +1,95 @@
+/* 
+   Base Qt Style Sheet Template 
+   Use {{token_name}} placeholders to inject dynamic theme colors.
+*/
+
+QWidget {
+    background-color: {{background}};
+    color: {{text}};
+    font-size: 14px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+QMainWindow, QFrame, QStackedWidget {
+    background-color: {{background}};
+    border: none;
+}
+
+QPushButton {
+    background-color: {{surface}};
+    border: 1px solid {{border}};
+    border-radius: 6px;
+    padding: 8px 16px;
+    color: {{text}};
+    font-weight: 500;
+}
+
+QPushButton:hover {
+    background-color: {{hover}};
+    border: 1px solid {{primary}};
+}
+
+QPushButton:pressed {
+    background-color: {{primary}};
+    color: #000;
+}
+
+QLabel {
+    color: {{text}};
+}
+
+QLabel#SecondaryText {
+    color: {{text_secondary}};
+}
+
+#NavRail {
+    background-color: {{surface}};
+    border-right: 1px solid {{border}};
+}
+
+#NavButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 4px;
+    margin: 4px;
+    padding: 10px;
+}
+
+#NavButton:hover {
+    background-color: {{hover}};
+}
+
+#NavButton:checked {
+    background-color: {{hover}};
+    border-left: 3px solid {{primary}};
+}
+
+#NotificationToast {
+    background-color: {{surface}};
+    border: 1px solid {{primary}};
+    border-radius: 8px;
+    padding: 12px;
+}
+
+#AppHeader {
+    background-color: {{surface}};
+    border-bottom: 2px solid {{hover}};
+}
+
+#HeaderTitle {
+    color: {{primary}};
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#MainStatusBar {
+    background-color: {{surface}};
+    border-top: 1px solid {{border}};
+    color: {{text_secondary}};
+    min-height: 25px;
+    padding: 4px;
+}
+
+#MainStatusBar::item {
+    border: none;
+}

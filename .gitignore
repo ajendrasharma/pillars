@@ -1,0 +1,59 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Virtual Environments ---
+.venv/
+venv/
+ENV/
+
+# --- Windows ---
+Thumbs.db
+desktop.ini
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- App Specific ---
+logs/*.log
+*.txt
+!README.md
+!requirements.txt
+!pyproject.toml
+!uv.lock
+
+# --- My-Downloads (App data) ---
+downloads/
+
+# --- Database ---
+*.db
+*.json
+!apps/**/models/*.json
+!config/*.json
+!themes/**/*.json
+!apps/para/models/schema/*.json

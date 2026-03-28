@@ -1,0 +1,17 @@
+{
+    "name": "dark_neon",
+    "tokens": {
+        "primary": "#00f0ff",
+        "secondary": "#7000ff",
+        "background": "#0a0a0c",
+        "surface": "#121217",
+        "text": "#e0e0e0",
+        "text_secondary": "#a0a0a0",
+        "accent": "#ff007c",
+        "border": "#2c2c36",
+        "hover": "#1c1c24",
+        "success": "#00ff9d",
+        "error": "#ff3860",
+        "shadow": "rgba(0, 240, 255, 0.2)"
+    }
+}

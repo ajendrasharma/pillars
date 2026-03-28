@@ -1,0 +1,25 @@
+[project]
+name = "Pillars"
+version = "0.1.0"
+description = "Native Windows 11 Desktop Productivity Suite (PARA, YouTube, Tasks)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "icalendar>=7.0.3",
+    "mistune>=3.2.0",
+    "nbconvert>=7.17.0",
+    "nbformat>=5.10.4",
+    "pillow>=12.1.1",
+    "pydantic>=2.12.5",
+    "pydantic-settings>=2.13.1",
+    "pyinstaller>=6.19.0",
+    "pyside6==6.8.2.1",
+    "python-dateutil>=2.9.0.post0",
+    "pywin32>=311",
+    "qt-material>=2.17",
+    "rich>=14.3.3",
+    "send2trash>=2.1.0",
+    "watchdog>=6.0.0",
+    "winshell>=0.6",
+    "yt-dlp>=2026.3.17",
+]

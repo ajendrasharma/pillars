@@ -1,0 +1,17 @@
+{
+    "name": "light",
+    "tokens": {
+        "primary": "#0070ff",
+        "secondary": "#5000ff",
+        "background": "#f8f9fa",
+        "surface": "#ffffff",
+        "text": "#1a1a1a",
+        "text_secondary": "#5a5a5a",
+        "accent": "#d80073",
+        "border": "#e0e0e0",
+        "hover": "#f1f3f5",
+        "success": "#00cc80",
+        "error": "#d0021b",
+        "shadow": "rgba(0, 0, 0, 0.1)"
+    }
+}
