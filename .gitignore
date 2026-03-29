@@ -53,6 +53,7 @@ downloads/
 # --- Database ---
 *.db
 *.json
+*.jsonl
 !apps/**/models/*.json
 !config/*.json
 !themes/**/*.json

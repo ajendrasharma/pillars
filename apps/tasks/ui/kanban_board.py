@@ -1,4 +1,5 @@
 from __future__ import annotations
+import logging
 from typing import List
 
 from PySide6.QtWidgets import (
@@ -11,6 +12,9 @@ from PySide6.QtGui import QPixmap, QDrag, QFont
 
 from apps.tasks.models.task_model import Task
 from apps.tasks.controllers.task_manager import TaskManager
+
+logger = logging.getLogger("pillars.tasks.kanban_board")
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -28,7 +32,7 @@ class TaskCard(QFrame):
     archive_requested = Signal(str)
     edit_requested = Signal(str)
     
-    def __init__(self, task: Task, parent=None):
+    def __init__(self, task: Task, is_blocked: bool = False, parent=None):
         super().__init__(parent)
         self.task = task
         self.setObjectName("TaskCard")
@@ -37,20 +41,35 @@ class TaskCard(QFrame):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         self.setAttribute(Qt.WA_StyledBackground, True)
         
+        p_colors = {
+            "high": "#EF4444",
+            "medium": "#F59E0B",
+            "low": "#3B82F6",
+            "none": "#6B7280"
+        }
+        b_color = p_colors.get(task.priority.lower(), "#6B7280")
+        self.setStyleSheet(f"QFrame#TaskCard {{ background-color: #1a1a2e; border-radius: 8px; border: 1px solid {b_color}; }}")
+        
         self.style().unpolish(self)
         self.style().polish(self)
         
-        from PySide6.QtWidgets import QGraphicsDropShadowEffect
+        from PySide6.QtWidgets import QGraphicsDropShadowEffect, QGraphicsOpacityEffect
         from PySide6.QtGui import QColor
-        shadow = QGraphicsDropShadowEffect(self)
-        shadow.setBlurRadius(15)
-        shadow.setXOffset(0)
-        shadow.setYOffset(4)
-        shadow.setColor(QColor(0, 0, 0, 80)) # Semi-transparent black
-        self.setGraphicsEffect(shadow)
+        
+        if is_blocked:
+            effect = QGraphicsOpacityEffect(self)
+            effect.setOpacity(0.5)
+            self.setGraphicsEffect(effect)
+        else:
+            shadow = QGraphicsDropShadowEffect(self)
+            shadow.setBlurRadius(15)
+            shadow.setXOffset(0)
+            shadow.setYOffset(4)
+            shadow.setColor(QColor(0, 0, 0, 80))
+            self.setGraphicsEffect(shadow)
         
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(10)
         
         # Priority row
@@ -63,6 +82,12 @@ class TaskCard(QFrame):
         p_badge.style().unpolish(p_badge)
         p_badge.style().polish(p_badge)
         p_row.addWidget(p_badge)
+        
+        if is_blocked:
+            lock_lbl = QLabel("🔒 WAITING")
+            lock_lbl.setStyleSheet("color: #EF4444; font-size: 10px; font-weight: bold; background: #EF444422; padding: 2px 6px; border-radius: 4px;")
+            p_row.addWidget(lock_lbl)
+            
         p_row.addStretch()
         
         if task.status == "done":
@@ -174,10 +199,10 @@ class KanbanLane(QFrame):
         add_btn.clicked.connect(lambda: self.task_edit_req.emit("", self.status_key))
         layout.addWidget(add_btn)
 
-    def add_task(self, task: Task) -> None:
+    def add_task(self, task: Task, is_blocked: bool = False) -> None:
         item = QListWidgetItem(self._list)
         item.setData(Qt.UserRole, str(task.task_id))
-        card = TaskCard(task)
+        card = TaskCard(task, is_blocked=is_blocked)
         card.archive_requested.connect(self.task_archived.emit)
         card.edit_requested.connect(lambda tid: self.task_edit_req.emit(tid, self.status_key))
         item.setSizeHint(card.sizeHint())
@@ -205,10 +230,17 @@ class KanbanBoard(QWidget):
         self.refresh()
 
     def refresh(self, filter_text: str = "", sort_by_date: bool = False):
+        logger.debug("KanbanBoard: refreshing board (filter=%r, sort_by_date=%s).", filter_text, sort_by_date)
         for status in _LANE_CONFIG.keys():
             getattr(self, f"lane_{status}")._list.clear()
             
-        tasks = [t for t in self._tm.list_tasks() if t.status != "archived"]
+        # Get all tasks by iterating through projects as requested
+        tasks = []
+        for proj in self._tm.all_projects:
+            for t in proj.tasks:
+                if t.status != "archived":
+                    tasks.append(t)
+
         if filter_text:
             f = filter_text.lower()
             tasks = [t for t in tasks if f in t.title.lower() or any(f in tag.lower() for tag in t.tags)]
@@ -218,7 +250,9 @@ class KanbanBoard(QWidget):
             
         for task in tasks:
             lane = getattr(self, f"lane_{task.status}", None)
-            if lane: lane.add_task(task)
+            if lane: lane.add_task(task, self._tm.is_task_blocked(task))
+        
+        logger.debug("KanbanBoard: rendered %d task(s) across lanes.", len(tasks))
 
     def _on_task_moved(self, task_id: str, new_status: str) -> None:
         task = self._tm.get_task(task_id)

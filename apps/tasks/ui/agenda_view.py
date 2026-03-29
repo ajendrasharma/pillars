@@ -1,15 +1,19 @@
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta
 
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QScrollArea, QLabel
+    QWidget, QVBoxLayout, QScrollArea, QLabel, QFrame
 )
 from PySide6.QtCore import Qt, Signal
 
 from apps.tasks.models.task_model import Task
 from apps.tasks.controllers.task_manager import TaskManager
 from apps.tasks.ui.kanban_board import TaskCard
+
+logger = logging.getLogger("pillars.tasks.agenda_view")
+
 
 class AgendaView(QWidget):
     """Chronological timeline view for active tasks."""
@@ -48,6 +52,7 @@ class AgendaView(QWidget):
             self.refresh()
 
     def refresh(self, filter_text: str = "", sort_by_date: bool = False):
+        logger.debug("AgendaView: re-rendering timeline blocks (filter=%r).", filter_text)
         # Clear existing layout
         while self.content_layout.count():
             item = self.content_layout.takeAt(0)
@@ -60,7 +65,12 @@ class AgendaView(QWidget):
                     if child.widget():
                         child.widget().deleteLater()
 
-        tasks = [t for t in self._tm.list_tasks() if t.status not in ("done", "archived")]
+        # Get all tasks by iterating through projects as requested
+        tasks = []
+        for proj in self._tm.all_projects:
+            for t in proj.tasks:
+                if t.status not in ("done", "archived"):
+                    tasks.append(t)
         
         if filter_text:
             f = filter_text.lower()
@@ -78,24 +88,49 @@ class AgendaView(QWidget):
             "UPCOMING / LATER": {"tasks": [], "color": "#6B7280"}
         }
         
-        # Categorize tasks
+        # Categorize tasks - safely normalize datetimes to naive for comparison
         for t in tasks:
             if not t.due_date:
                 groups["UPCOMING / LATER"]["tasks"].append(t)
             else:
-                if t.due_date < now:
-                    groups["OVERDUE"]["tasks"].append(t)
-                elif t.due_date.date() == now.date():
-                    groups["TODAY"]["tasks"].append(t)
-                elif t.due_date.date() <= (now.date() + timedelta(days=7)):
-                    groups["NEXT 7 DAYS"]["tasks"].append(t)
-                else:
+                try:
+                    # Normalize: strip timezone info if present to compare against naive `now`
+                    td = t.due_date
+                    if hasattr(td, "tzinfo") and td.tzinfo is not None:
+                        td = td.replace(tzinfo=None)
+                    # Normalize: compare exclusively as date objects to avoid TypeError vs datetime.now()
+                    td_date = td.date() if hasattr(td, "date") else td
+                    now_date = now.date()
+                    
+                    if td_date < now_date:
+                        groups["OVERDUE"]["tasks"].append(t)
+                    elif td_date == now_date:
+                        groups["TODAY"]["tasks"].append(t)
+                    elif td_date <= (now_date + timedelta(days=7)):
+                        groups["NEXT 7 DAYS"]["tasks"].append(t)
+                    else:
+                        groups["UPCOMING / LATER"]["tasks"].append(t)
+                except Exception as e:
+                    logger.warning(
+                        "AgendaView: date parse error for task '%s' (due_date=%r): %s",
+                        t.title, t.due_date, e,
+                    )
                     groups["UPCOMING / LATER"]["tasks"].append(t)
                     
         # Render groups
         for title, info in groups.items():
-            # Sort chronologically within bucket
-            info["tasks"].sort(key=lambda t: t.due_date or datetime.max)
+            # Sort chronologically within bucket - normalize for sort key too
+            def _sort_key(t):
+                if not t.due_date:
+                    return datetime.max
+                try:
+                    td = t.due_date
+                    if hasattr(td, "tzinfo") and td.tzinfo is not None:
+                        td = td.replace(tzinfo=None)
+                    return td
+                except Exception:
+                    return datetime.max
+            info["tasks"].sort(key=_sort_key)
             
             if not info["tasks"]:
                 continue
@@ -118,7 +153,13 @@ class AgendaView(QWidget):
             block_layout.setSpacing(12)
             
             # Header
-            header = QLabel(title)
+            title_text = title
+            if title == "TODAY":
+                total_mins = sum(getattr(t, "estimated_minutes", 0) for t in info["tasks"])
+                if total_mins > 0:
+                    title_text = f"TODAY ({total_mins} mins)"
+                    
+            header = QLabel(title_text)
             color = info["color"]
             header.setStyleSheet(f"""
                 QLabel {{
@@ -135,7 +176,7 @@ class AgendaView(QWidget):
             block_layout.addWidget(header)
             
             for task in info["tasks"]:
-                card = TaskCard(task)
+                card = TaskCard(task, is_blocked=self._tm.is_task_blocked(task))
                 # Ensure the card scales inside the block but maintains minimum bounds
                 card.setMinimumWidth(300)
                 

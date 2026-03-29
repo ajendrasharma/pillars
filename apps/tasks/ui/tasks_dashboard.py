@@ -66,6 +66,17 @@ class TasksDashboard(QWidget):
         
         self._tabs.addTab(self._board_tab, "📋 Board")
 
+        # TAB 3: Graph/Dependency View
+        self._dep_tab = QWidget()
+        dep_layout = QVBoxLayout(self._dep_tab)
+        dep_layout.setContentsMargins(0, 0, 0, 0)
+        
+        from apps.tasks.ui.dependency_view import DependencyView
+        self._dependency_view = DependencyView(self._tm)
+        dep_layout.addWidget(self._dependency_view)
+        
+        self._tabs.addTab(self._dep_tab, "🕸️ Graph")
+
         # TAB 2: Calendar & Diary View
         self._calendar_tab = QWidget()
         cal_layout = QHBoxLayout(self._calendar_tab)
@@ -89,6 +100,12 @@ class TasksDashboard(QWidget):
         self._calendar.task_selected.connect(self._diary.on_task_selected)
         self._agenda.task_edit_requested.connect(self._on_edit_task)
         self._kanban.task_edit_requested.connect(self._on_edit_task)
+        self._dependency_view.task_edit_requested.connect(self._on_edit_task)
+        
+        from core.service_locator import ServiceLocator
+        bus = ServiceLocator().get("bus")
+        if bus:
+            bus.subscribe("tasks_updated", lambda evt: self.refresh())
 
         layout.addWidget(self._tabs, stretch=1)
 
@@ -110,6 +127,7 @@ class TasksDashboard(QWidget):
         sort = self._sort_toggle.isChecked()
         self._agenda.refresh(filter_text=query, sort_by_date=sort)
         self._kanban.refresh(filter_text=query, sort_by_date=sort)
+        self._dependency_view.refresh(filter_text=query, sort_by_date=sort)
         self._calendar.refresh()
 
     def refresh(self):
@@ -117,6 +135,7 @@ class TasksDashboard(QWidget):
         sort = self._sort_toggle.isChecked()
         self._agenda.refresh(filter_text=query, sort_by_date=sort)
         self._kanban.refresh(filter_text=query, sort_by_date=sort)
+        self._dependency_view.refresh(filter_text=query, sort_by_date=sort)
         self._calendar.refresh()
 
     def _on_view_diary(self):

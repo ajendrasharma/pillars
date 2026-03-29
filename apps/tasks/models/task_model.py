@@ -23,6 +23,10 @@ class LinkedFile(BaseModel):
     path: str
     added_at: datetime = Field(default_factory=datetime.utcnow)
 
+class ChecklistItem(BaseModel):
+    item: str
+    is_done: bool = False
+
 class Task(BaseModel):
     """Pydantic model for a task.
 
@@ -55,3 +59,13 @@ class Task(BaseModel):
     tags: List[str] = Field(default_factory=list, description="GTD tags: @context or #topic")
     history: list[dict] = Field(default_factory=list)
     linked_files: List[LinkedFile] = Field(default_factory=list)
+    estimated_minutes: int = Field(default=0)
+    blocked_by: List[str] = Field(default_factory=list, description="List of Task UUIDs that block this task")
+    checklist: List[ChecklistItem] = Field(default_factory=list)
+
+class Project(BaseModel):
+    """Top-level wrapper mapping to a Task group graph/DAG."""
+    project_name: Optional[str] = "Default Project"
+    project_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    global_due_date: Optional[datetime] = None
+    tasks: List[Task] = Field(default_factory=list)

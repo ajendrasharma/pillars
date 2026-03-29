@@ -75,7 +75,14 @@ class DiaryView(QFrame):
         self._clear_layout()
         self.hdr.setText(f"📓  AGENDA: {d.strftime('%b %d, %Y')}")
         
-        tasks_today = [t for t in self._tm.list_tasks() if t.due_date == d]
+        # Support comparing datetime to date by extracting .date()
+        tasks_today = []
+        for t in self._tm.list_tasks():
+            if t.due_date:
+                t_date = t.due_date.date() if hasattr(t.due_date, "date") else t.due_date
+                if t_date == d:
+                    tasks_today.append(t)
+
         if not tasks_today:
             self._show_empty("Your schedule is clear for this day.")
             return

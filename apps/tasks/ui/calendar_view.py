@@ -267,7 +267,12 @@ class CalendarView(QWidget):
         tasks_by_date: Dict[date, List[Task]] = {}
         for t in tasks:
             if t.due_date and t.status != "archived":
-                tasks_by_date.setdefault(t.due_date, []).append(t)
+                # due_date is a datetime; extract .date() so it matches DayCell keys
+                try:
+                    task_date = t.due_date.date() if hasattr(t.due_date, "date") else t.due_date
+                except Exception:
+                    continue
+                tasks_by_date.setdefault(task_date, []).append(t)
 
         for d, cell in self._cell_widgets.items():
             # Clear old task widgets from cell
